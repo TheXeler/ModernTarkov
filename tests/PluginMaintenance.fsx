@@ -41,11 +41,25 @@ try
     check (Directory.GetFiles(Path.Combine(root,"backup")).Length=1) "backup"
     for path in [running;file "probe.dll";client] do check (not (archive path running)) path
     let asset name = $"{{\"name\":\"ModernTarkov.{name}.dll\",\"state\":\"uploaded\"}}"
-    let assets = [asset (string current);asset "Server.40087.1.99";asset "40743.1.99";asset (string next)] |> String.concat ","
-    let release = JObject.Parse("{\"draft\":false,\"prerelease\":false,\"assets\":["+assets+"]}")
-    let args:obj[] = [|release;null|]
-    invoke "SelectAsset" args |> ignore
-    check (args[1].Equals next) "release selection"
+    let release draft prerelease assets =
+        let assets = assets |> List.map asset |> String.concat ","
+        sprintf "{\"draft\":%s,\"prerelease\":%s,\"assets\":[%s]}" draft prerelease assets
+    let select version releases =
+        let page = JArray.Parse("[" + String.concat "," releases + "]")
+        let args:obj[] = [|page;version|]
+        let selected = invoke "SelectAsset" args
+        selected,args[1] :?> Version
+    let other = Version(40743,1,99)
+    let latest = release "false" "false" [string other;"Server.40087.1.99"]
+    let earlier = release "false" "false" [string current;string next]
+    let prerelease = release "false" "true" ["40087.1.99";"40743.1.100"]
+    let draft = release "true" "false" ["40087.1.98";"40743.1.101"]
+    let skipped,unchanged = select current [latest;prerelease;draft]
+    check (isNull skipped && unchanged = current) "ignore other build, prereleases, drafts and server DLLs"
+    let found,chosen = select unchanged [earlier]
+    check (not (isNull found) && chosen = next) "40087 finds its update on a later page"
+    let otherFound,otherChosen = select (Version(40743,1,16)) [latest;prerelease;draft;earlier]
+    check (not (isNull otherFound) && otherChosen = other) "40743 finds only its own stable update"
     let target = file "next.dll"
     let stage bytes hash = invoke "Stage" [|target;next;bytes;hash|] |> ignore
     for bytes in [File.ReadAllBytes probe; File.ReadAllBytes client; [|0uy|]] do reject (fun () -> stage bytes (digest bytes))

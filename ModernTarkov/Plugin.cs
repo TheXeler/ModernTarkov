@@ -169,6 +169,10 @@ namespace ModernTarkov
                 Logger.LogError($"Could not install the task screen close guard: {exception}");
             }
 
+#if !SPT41
+            TraderHandbookPatch.Install(Logger);
+#endif
+
             if (Config.Bind("Network", "CombinedListingFees", true,
                     "Include the fee in the listing command when supported by the server.").Value)
                 FleaFees.Install(Logger);

@@ -24,6 +24,15 @@ ModernTarkov 客户端和服务端的所有构建（包括编译验证）必须�
 | ModernTarkov 服务端 | `C:/EFT/SPT/user/mods/ModernTarkov/ModernTarkov.Server.<版本>.dll` |
 | ModernTarkovProbe | `C:/EFT/BepInEx/plugins/ModernTarkov/ModernTarkovProbe.dll` |
 
+## GitHub Release
+
+正式发布使用官方仓库 [TheXeler/ModernTarkov](https://github.com/TheXeler/ModernTarkov)。客户端自动更新按自身游戏构建号在正式 Release 中选择版本最高的客户端 DLL，并校验 GitHub 提供的附件 SHA-256 摘要。40087 和 40743 的更新各自匹配对应的构建号。
+
+1. 核对目标游戏构建、SPT 版本、`ModernTarkov.Shared/Version.props` 和 `ChangeLog.txt`。确认工作区干净、待发布提交已推送，并检查完整版本号对应的标签和 Release 是否已存在。
+2. 从仓库根目录运行 `build.bat` 构建、部署并生成 `build/` 中的发布 DLL，检查退出码、双端版本和部署校验结果。默认目标 SPT 4.0.13 对应 EFT 40087。SPT 4.1.7 使用 `-Target 4.1.7`，对应 EFT 40743，产物写入 `build/4.1.7/`，按游戏构建号分别打包。SHA-256 Git 仓库由构建入口关闭当前 SDK 不兼容的 Source Link 查询。
+3. 双端包命名为 `ModernTarkov-Full-<版本>.zip`，按游戏根目录布局打包 DLL，附上许可证和更新日志。另上传 `ModernTarkov.<版本>.dll` 和 `ModernTarkov.Server.<版本>.dll`，供单端安装。自动更新依赖单独上传、文件名带完整版本号的客户端 DLL。为 ZIP 和 DLL 生成 `SHA256SUMS.txt`。
+4. 将完整版本号作为 Git 标签推送，标签指向实际用于构建的提交。建立 Release 草稿，写明适用版本、变更和安装方式，上传附件后逐个比对文件大小与 GitHub 提供的 SHA-256 摘要。核对通过后发布正式版，并确认公开页面、标签指向及附件可用。旧版 40087 客户端仍读取 GitHub Latest，发布 40743 时保留 40087 的 Latest 设置。
+
 ## 双端协议与版本
 
 - 改进或修改任何网络协议前，必须先阅读并核对现行协议文档 [docs/protocol-1.0.md](docs/protocol-1.0.md)，确认受影响的握手、功能表、请求与回包、缓存校验及兼容回退规则。协议行为有变动时，必须在同一次修改中同步更新该文档。

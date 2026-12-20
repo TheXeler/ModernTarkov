@@ -9,6 +9,7 @@
   <ItemGroup>
     <!-- SPT 4.1's BundleManager no longer owns download and acquisition. -->
     <Compile Condition="'$(Spt41)' == 'true'" Remove="BundleCachePatch.cs;LocalBundlePatch.cs;BundleVerifier.cs" />
+    <Compile Condition="'$(Spt41)' == 'true'" Remove="TraderHandbookPatch.cs" />
     <Compile Include="..\ModernTarkov.Shared\BundleIndex.cs" Link="BundleIndex.cs" />
     <Compile Include="..\ModernTarkov.Shared\VersionProtocol.cs" Link="VersionProtocol.cs" />
     <Compile Include="..\ModernTarkov.Shared\NetworkFeatures.cs" Link="NetworkFeatures.cs" />

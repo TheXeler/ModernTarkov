@@ -1,7 +1,7 @@
 <Project>
   <PropertyGroup>
     <!-- Game build identifier, compatibility revision, package revision. -->
-    <Version>40087.1.15</Version>
+    <Version>40087.1.16</Version>
     <Spt41GameBuild>40743</Spt41GameBuild>
     <!-- Keep the numeric assembly and file versions independent of the release version. -->
     <AssemblyVersion>1.0.0.0</AssemblyVersion>

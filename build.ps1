@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-    [ValidateSet('4.0.13', '4.1.6')]
+    [ValidateSet('4.0.13', '4.1.6', '4.1.7')]
     [string]$Target = '4.0.13',
     [switch]$ServerOnly,
     [switch]$WithProbe,
@@ -27,13 +27,17 @@ $buildOptions = @()
 if ($ServerOnly) {
     $components.Remove('ModernTarkov')
 }
-if ($Target -eq '4.1.6') {
+if ($Target -in @('4.1.6', '4.1.7')) {
     $game = Join-Path $PSScriptRoot "SPTEnvironment\$Target"
-    if (!$ServerOnly -and !(Test-Path -LiteralPath "$game\EscapeFromTarkov_Data\Managed\Assembly-CSharp.dll")) {
-        throw "Missing EFT 40743 client assemblies. Use -ServerOnly for SPT 4.1.6."
-    }
     $runtime = Join-Path $game 'SPT_Runtime'
-    $core = Get-Item -LiteralPath "$runtime\SPTarkov.Server.Core.dll"
+    $corePath = Join-Path $runtime 'SPTarkov.Server.Core.dll'
+    if (!(Test-Path -LiteralPath $corePath -PathType Leaf)) {
+        throw "Missing SPT $Target runtime in $runtime"
+    }
+    if (!$ServerOnly -and !(Test-Path -LiteralPath "$game\EscapeFromTarkov_Data\Managed\Assembly-CSharp.dll")) {
+        throw "Missing EFT $($props.Project.PropertyGroup.Spt41GameBuild) client assemblies. Use -ServerOnly for SPT $Target."
+    }
+    $core = Get-Item -LiteralPath $corePath
     if ($core.VersionInfo.ProductVersion.Split('-')[0] -ne $Target) {
         throw "Unexpected SPT version in $runtime"
     }
@@ -42,6 +46,11 @@ if ($Target -eq '4.1.6') {
     $output = Join-Path $output $Target
     $components['ModernTarkov.Server'] = "$runtime\user\mods\ModernTarkov"
     if (!$ServerOnly) { $components['ModernTarkov'] = "$game\BepInEx\plugins\ModernTarkov" }
+}
+if ((Get-Command git -ErrorAction SilentlyContinue) -and
+    (git rev-parse --show-object-format 2>$null) -eq 'sha256') {
+    # The SDK's GitHub Source Link target currently requires a SHA-1 revision ID.
+    $buildOptions += '-p:EnableSourceControlManagerQueries=false'
 }
 if ($ProbeOnly -or $WithProbe) {
     if ($ServerOnly -or $Target -ne '4.0.13') { throw 'Probe requires the SPT 4.0.13 client.' }
@@ -90,7 +99,7 @@ try {
         $options = @("-p:Version=$version") + $buildOptions
         if ($name -eq 'ModernTarkovProbe') {
             $project = 'Probe\ModernTarkovProbe.csproj'
-            $options = @()
+            $options = $buildOptions
         }
         Write-Host "Building $project (Release)"
         dotnet build $project -c Release --artifacts-path "$temp\artifacts" -o "$temp\$name" "-p:GameDirectory=$game" @options

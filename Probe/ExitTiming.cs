@@ -38,6 +38,13 @@ namespace ModernTarkovProbe
             Watch(harmony, typeof(TraderScreensGroup), "method_6", "TraderClass");
             Watch(harmony, typeof(TraderDealScreen), "Show", "TraderClass", "Profile", "InventoryController",
                 "ETradeMode", "ItemUiContext", "AbstractQuestControllerClass", "IEnumerable`1");
+            Watch(harmony, typeof(TraderDealScreen), "Close");
+            Watch(harmony, typeof(QuestsScreen), "Show", "ISession", "InventoryController",
+                "AbstractQuestControllerClass", "TraderClass");
+            Watch(harmony, typeof(QuestsScreen), "Close");
+            Watch(harmony, typeof(TasksScreen), "Show", "InventoryController", "AbstractQuestControllerClass",
+                "ISession", "NotesManagerClass", "Boolean");
+            Watch(harmony, typeof(TasksScreen), "Close");
             Watch(harmony, typeof(SimpleStashPanel), "Show", "CompoundItem", "InventoryController",
                 "ItemContextAbstractClass", "Boolean", "SortingTableItemClass", "EStashSearchAvailability",
                 "InventoryController", "EItemsTab");

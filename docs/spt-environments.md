@@ -5,6 +5,7 @@
 | SPT 版本 | 服务端目录 | 服务端框架 | 用途 |
 | --- | --- | --- | --- |
 | 4.0.13 RELEASE | `C:\EFT\SPT` | .NET 9 | 日常游玩与回归基准 |
+| 4.1.7 RELEASE | `SPTEnvironment\4.1.7\SPT_Runtime` | .NET 10 | EFT 40743，需单独准备发行包 |
 | [4.1.6 RELEASE](https://sns.oddba.cn/article/DUiNeWtMv8N) | `SPTEnvironment\4.1.6\SPT_Runtime` | .NET 10 | EFT 40743，服务端 731d7a2 |
 | [5.0.0 BLEEDINGEDGEMODS](https://sns.oddba.cn/article/Err5h4hidjA) | `SPTEnvironment\5.0.0\SPT_Runtime` | .NET 10 | EFT 48982，服务端 c8ab681，2026-12-11 |
 
@@ -18,5 +19,6 @@
 | `.\build.bat -NoDeploy` | 在临时目录编译 4.0.13 双端并清理产物 |
 | `.\build.bat -Target 4.1.6 -ServerOnly -NoDeploy` | 仅编译验证 4.1.6 服务端 |
 | `.\build.bat -Target 4.1.6 -ServerOnly` | 写入 `build/4.1.6/` 并部署到 4.1.6 的 `SPT_Runtime/user/mods/ModernTarkov/` |
+| `.\build.bat -Target 4.1.7 -ServerOnly` | 写入 `build/4.1.7/` 并部署到 4.1.7 的 `SPT_Runtime/user/mods/ModernTarkov/` |
 
-4.1.6 双端构建要求在该版本目录提供 EFT 40743 的 `EscapeFromTarkov_Data/Managed/`。入口不会借用日常环境程序集。当前差异及测试范围见[移植评估](spt-4.1.6-port.md)。
+4.1.6 和 4.1.7 的双端构建都要求在各自版本目录提供 EFT 40743 的 `EscapeFromTarkov_Data/Managed/`。入口只使用目标环境的程序集。4.1.6 的历史验证结果见[移植评估](spt-4.1.6-port.md)。

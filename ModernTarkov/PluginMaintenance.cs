@@ -19,15 +19,17 @@ namespace ModernTarkov
     {
         private static readonly Version Current = new Version(VersionProtocol.Current);
         private const int MaxBytes = 16 * 1024 * 1024;
+        private const string DefaultGitHubRepository = "TheXeler/ModernTarkov";
 
         internal static void Start(ConfigFile config, ManualLogSource logger, string location)
         {
             var cleanup = config.Bind("Updates", "AutoCleanup", true,
                 "Move older copies of this plugin out of plugins on startup. Backups are in BepInEx/ModernTarkovBackups.").Value;
             var update = config.Bind("Updates", "AutoUpdate", false,
-                "Download a newer client DLL from the latest stable GitHub release for the next launch.").Value;
-            var repo = config.Bind("Updates", "GitHubRepository", "",
-                "Trusted public GitHub repository in owner/repo format. Its releases can install executable code.").Value.Trim();
+                "Download a newer client DLL from a stable GitHub release for this EFT build.").Value;
+            var repo = config.Bind("Updates", "GitHubRepository", DefaultGitHubRepository,
+                "Trusted public GitHub repository in owner/repo format. Leave blank to use the official repository. Its releases can install executable code.").Value.Trim();
+            if (repo.Length == 0) repo = DefaultGitHubRepository;
             if (!cleanup && !update) return;
             new Thread(() =>
             {
@@ -110,34 +112,45 @@ namespace ModernTarkov
                 throw new InvalidOperationException("Set [Updates] GitHubRepository to a trusted owner/repo.");
             using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(30), MaxResponseContentBufferSize = MaxBytes };
             http.DefaultRequestHeaders.UserAgent.ParseAdd("ModernTarkov/" + Current);
-            var endpoint = $"https://api.github.com/repos/{repo}/releases/";
-            var release = JObject.Parse(http.GetStringAsync(endpoint + "latest").GetAwaiter().GetResult());
-            var asset = SelectAsset(release, out var version);
-            if (asset == null) { logger.LogInfo("No newer compatible client in latest release."); return; }
+            var endpoint = $"https://api.github.com/repos/{repo}/releases";
+            const int pageSize = 100;
+            var version = Current;
+            JToken asset = null;
+            for (var page = 1; ; page++)
+            {
+                var releases = JArray.Parse(http.GetStringAsync($"{endpoint}?per_page={pageSize}&page={page}")
+                    .GetAwaiter().GetResult());
+                asset = SelectAsset(releases, ref version) ?? asset;
+                if (releases.Count < pageSize) break;
+            }
+            if (asset == null) { logger.LogInfo($"No newer stable client for EFT build {Current.Major}."); return; }
             var target = Path.Combine(directory, $"ModernTarkov.{version}.dll");
             if (File.Exists(target)) { logger.LogWarning($"Update destination already exists: {target}"); return; }
             var id = (long)asset["id"];
             var size = (long)asset["size"];
             if (id <= 0 || size <= 0 || size > MaxBytes) throw new InvalidDataException("Invalid release asset.");
             http.DefaultRequestHeaders.Accept.ParseAdd("application/octet-stream");
-            var bytes = http.GetByteArrayAsync(endpoint + "assets/" + id).GetAwaiter().GetResult();
+            var bytes = http.GetByteArrayAsync($"{endpoint}/assets/{id}").GetAwaiter().GetResult();
             if (bytes.Length != size) throw new InvalidDataException("Incomplete download.");
             Stage(target, version, bytes, (string)asset["digest"]);
             logger.LogInfo($"Downloaded ModernTarkov {version}. Restart the game to load it.");
         }
 
-        private static JToken SelectAsset(JObject release, out Version version)
+        private static JToken SelectAsset(JArray releases, ref Version version)
         {
-            version = Current;
             JToken selected = null;
-            if ((bool?)release["draft"] != false || (bool?)release["prerelease"] != false) return null;
-            foreach (var asset in (JArray)release["assets"])
+            foreach (var release in releases)
             {
-                var match = Regex.Match((string)asset["name"] ?? "", @"\AModernTarkov\.([0-9]+\.[0-9]+\.[0-9]+)\.dll\z");
-                if (!match.Success || !Version.TryParse(match.Groups[1].Value, out var next) ||
-                    next.Major != Current.Major || next <= version || (string)asset["state"] != "uploaded") continue;
-                selected = asset;
-                version = next;
+                if ((bool?)release["draft"] != false || (bool?)release["prerelease"] != false ||
+                    !(release["assets"] is JArray assets)) continue;
+                foreach (var asset in assets)
+                {
+                    var match = Regex.Match((string)asset["name"] ?? "", @"\AModernTarkov\.([0-9]+\.[0-9]+\.[0-9]+)\.dll\z");
+                    if (!match.Success || !Version.TryParse(match.Groups[1].Value, out var next) ||
+                        next.Major != version.Major || next <= version || (string)asset["state"] != "uploaded") continue;
+                    selected = asset;
+                    version = next;
+                }
             }
             return selected;
         }
