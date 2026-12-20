@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="..\ModernTarkov.Shared\Version.props" />
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <DefineConstants Condition="'$(Spt41)' == 'true'">$(DefineConstants);SPT41</DefineConstants>
+    <AssemblyName>ModernTarkov</AssemblyName>
+    <GameDirectory Condition="'$(GameDirectory)' == ''">C:/EFT</GameDirectory>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- SPT 4.1's BundleManager no longer owns download and acquisition. -->
+    <Compile Condition="'$(Spt41)' == 'true'" Remove="BundleCachePatch.cs;LocalBundlePatch.cs;BundleVerifier.cs" />
+    <Compile Include="..\ModernTarkov.Shared\BundleIndex.cs" Link="BundleIndex.cs" />
+    <Compile Include="..\ModernTarkov.Shared\VersionProtocol.cs" Link="VersionProtocol.cs" />
+    <Compile Include="..\ModernTarkov.Shared\NetworkFeatures.cs" Link="NetworkFeatures.cs" />
+    <Compile Include="..\ModernTarkov.Shared\GlobalsProtocol.cs" Link="GlobalsProtocol.cs" />
+    <Compile Include="..\ModernTarkov.Shared\PriceProtocol.cs" Link="PriceProtocol.cs" />
+    <Compile Include="..\ModernTarkov.Shared\AssortProtocol.cs" Link="AssortProtocol.cs" />
+    <Compile Include="..\ModernTarkov.Shared\QuestListProtocol.cs" Link="QuestListProtocol.cs" />
+    <Compile Include="..\ModernTarkov.Shared\DialogueProtocol.cs" Link="DialogueProtocol.cs" />
+    <Compile Include="..\ModernTarkov.Shared\TradeRepairProtocol.cs" Link="TradeRepairProtocol.cs" />
+    <Reference Include="Mono.Cecil" HintPath="$(GameDirectory)\BepInEx\core\Mono.Cecil.dll" Private="false" />
+    <Reference Include="BepInEx" HintPath="$(GameDirectory)\BepInEx\core\BepInEx.dll" Private="false" />
+    <Reference Include="0Harmony" HintPath="$(GameDirectory)\BepInEx\core\0Harmony.dll" Private="false" />
+    <Reference Include="Assembly-CSharp" HintPath="$(GameDirectory)\EscapeFromTarkov_Data\Managed\Assembly-CSharp.dll" Private="false" />
+    <Reference Include="Comfort" HintPath="$(GameDirectory)\EscapeFromTarkov_Data\Managed\Comfort.dll" Private="false" />
+    <Reference Include="ItemComponent.Types" HintPath="$(GameDirectory)\EscapeFromTarkov_Data\Managed\ItemComponent.Types.dll" Private="false" />
+    <Reference Include="Newtonsoft.Json" HintPath="$(GameDirectory)\EscapeFromTarkov_Data\Managed\Newtonsoft.Json.dll" Private="false" />
+    <Reference Include="Sirenix.Serialization" HintPath="$(GameDirectory)\EscapeFromTarkov_Data\Managed\Sirenix.Serialization.dll" Private="false" />
+    <Reference Include="spt-common" HintPath="$(GameDirectory)\BepInEx\plugins\spt\spt-common.dll" Private="false" />
+    <Reference Include="spt-custom" HintPath="$(GameDirectory)\BepInEx\plugins\spt\spt-custom.dll" Private="false" />
+    <Reference Include="UnityEngine" HintPath="$(GameDirectory)\EscapeFromTarkov_Data\Managed\UnityEngine.dll" Private="false" />
+    <Reference Include="UnityEngine.CoreModule" HintPath="$(GameDirectory)\EscapeFromTarkov_Data\Managed\UnityEngine.CoreModule.dll" Private="false" />
+    <Reference Include="UnityEngine.UI" HintPath="$(GameDirectory)\EscapeFromTarkov_Data\Managed\UnityEngine.UI.dll" Private="false" />
+    <Reference Include="Comfort.Unity" HintPath="$(GameDirectory)\EscapeFromTarkov_Data\Managed\Comfort.Unity.dll" Private="false" />
+    <Reference Include="UnityEngine.InputLegacyModule" HintPath="$(GameDirectory)\EscapeFromTarkov_Data\Managed\UnityEngine.InputLegacyModule.dll" Private="false" />
+    <Reference Include="UnityEngine.IMGUIModule" HintPath="$(GameDirectory)\EscapeFromTarkov_Data\Managed\UnityEngine.IMGUIModule.dll" Private="false" />
+    <Reference Include="UnityEngine.PhysicsModule" HintPath="$(GameDirectory)\EscapeFromTarkov_Data\Managed\UnityEngine.PhysicsModule.dll" Private="false" />
+  </ItemGroup>
+</Project>

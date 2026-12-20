@@ -1,0 +1,22 @@
+<Project>
+  <PropertyGroup>
+    <!-- Game build identifier, compatibility revision, package revision. -->
+    <Version>40087.1.15</Version>
+    <Spt41GameBuild>40743</Spt41GameBuild>
+    <!-- Keep the numeric assembly and file versions independent of the release version. -->
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <FileVersion>$(AssemblyVersion)</FileVersion>
+  </PropertyGroup>
+  <Target Name="GenerateModernTarkovVersion" BeforeTargets="CoreCompile">
+    <PropertyGroup>
+      <ModernTarkovVersionSource>$(IntermediateOutputPath)ModernTarkovVersion.g.cs</ModernTarkovVersionSource>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(ModernTarkovVersionSource)"
+                      Lines="namespace ModernTarkov { internal static partial class VersionProtocol { internal const string Current = &quot;$(Version)&quot;%3B } }"
+                      Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <ItemGroup>
+      <Compile Include="$(ModernTarkovVersionSource)" />
+      <FileWrites Include="$(ModernTarkovVersionSource)" />
+    </ItemGroup>
+  </Target>
+</Project>

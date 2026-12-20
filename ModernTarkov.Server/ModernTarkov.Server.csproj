@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="..\ModernTarkov.Shared\Version.props" />
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <TargetFramework Condition="'$(Spt41)' == 'true'">net10.0</TargetFramework>
+    <DefineConstants Condition="'$(Spt41)' == 'true'">$(DefineConstants);SPT41</DefineConstants>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <GameDirectory Condition="'$(GameDirectory)' == ''">C:/EFT</GameDirectory>
+    <SptDirectory Condition="'$(SptDirectory)' == ''">$(GameDirectory)/SPT</SptDirectory>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Condition="'$(Spt41)' == 'true'" Remove="BundleCache.cs;MarketExpiry.cs" />
+    <Compile Include="..\ModernTarkov.Shared\BundleIndex.cs" Link="BundleIndex.cs" />
+    <Reference Include="System.IO.Hashing" HintPath="$(SptDirectory)\System.IO.Hashing.dll" Private="false" />
+    <Compile Include="..\ModernTarkov.Shared\VersionProtocol.cs" Link="VersionProtocol.cs" />
+    <Compile Include="..\ModernTarkov.Shared\NetworkFeatures.cs" Link="NetworkFeatures.cs" />
+    <Compile Include="..\ModernTarkov.Shared\GlobalsProtocol.cs" Link="GlobalsProtocol.cs" />
+    <Compile Include="..\ModernTarkov.Shared\PriceProtocol.cs" Link="PriceProtocol.cs" />
+    <Compile Include="..\ModernTarkov.Shared\AssortProtocol.cs" Link="AssortProtocol.cs" />
+    <Compile Include="..\ModernTarkov.Shared\QuestListProtocol.cs" Link="QuestListProtocol.cs" />
+    <Compile Include="..\ModernTarkov.Shared\DialogueProtocol.cs" Link="DialogueProtocol.cs" />
+    <Compile Include="..\ModernTarkov.Shared\TradeRepairProtocol.cs" Link="TradeRepairProtocol.cs" />
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <Reference Condition="'$(Spt41)' == 'true'" Include="SPTarkov.Common" HintPath="$(SptDirectory)\SPTarkov.Common.dll" Private="false" />
+    <Reference Include="0Harmony" HintPath="$(SptDirectory)\0Harmony.dll" Private="false" />
+    <Reference Include="SemanticVersioning" HintPath="$(SptDirectory)\SemanticVersioning.dll" Private="false" />
+    <Reference Include="SPTarkov.DI" HintPath="$(SptDirectory)\SPTarkov.DI.dll" Private="false" />
+    <Reference Include="SPTarkov.Server.Core" HintPath="$(SptDirectory)\SPTarkov.Server.Core.dll" Private="false" />
+  </ItemGroup>
+</Project>
